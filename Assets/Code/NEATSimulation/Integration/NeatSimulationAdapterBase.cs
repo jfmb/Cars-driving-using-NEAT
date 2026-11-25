@@ -177,11 +177,11 @@ namespace NeatSimulation.Integration
             _generationComplete = true;
             if (_algorithm.CurrentGeneration + 1 >= maximumGenerations)
             {
-                var bestGenome = _algorithm.CaptureBestGenome();
+                var currentBestGenome = _algorithm.CaptureBestGenome();
                 _finished = true;
-                if (bestGenome != null)
+                if (currentBestGenome != null)
                 {
-                    genomeSaver.Save(bestGenome, GenomeVehicleRole, numInputs, numOutputs, activationFunction);
+                    genomeSaver.Save(currentBestGenome, GenomeVehicleRole, numInputs, numOutputs, activationFunction);
                 }
 
                 return;

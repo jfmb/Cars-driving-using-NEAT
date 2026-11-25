@@ -20850,19 +20850,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Simulation.NeatSimulationCoordinator
   gameStartsEventId: {fileID: 11400000, guid: 1d960c1c0e6f60b4a8398459ad5c00e0, type: 2}
+  gameStopsEventId: {fileID: 0}
   carsContainer: {fileID: 17272216}
   vehiclePrefab: {fileID: 774500312}
   raceStartPoint: {fileID: 1174179424}
   checkpoints:
   - {fileID: 1176804909}
   - {fileID: 1622953838}
+  - {fileID: 1659165380}
   - {fileID: 1837938942}
   - {fileID: 846484946}
   - {fileID: 801167813}
   - {fileID: 981919608}
   - {fileID: 1791405120}
   - {fileID: 1122760781}
-  - {fileID: 1659165380}
   spawnSpacingMeters: 0.1
   populationSize: 1
   evaluationTimeLimitSeconds: 60
@@ -21149,19 +21150,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Simulation.NeatSimulationCoordinator
   gameStartsEventId: {fileID: 11400000, guid: 1d960c1c0e6f60b4a8398459ad5c00e0, type: 2}
+  gameStopsEventId: {fileID: 0}
   carsContainer: {fileID: 1613863193}
   vehiclePrefab: {fileID: 1178104361}
   raceStartPoint: {fileID: 1174179424}
   checkpoints:
   - {fileID: 1176804909}
   - {fileID: 1622953838}
+  - {fileID: 1659165380}
   - {fileID: 1837938942}
   - {fileID: 846484946}
   - {fileID: 801167813}
   - {fileID: 981919608}
   - {fileID: 1791405120}
   - {fileID: 1122760781}
-  - {fileID: 1659165380}
   spawnSpacingMeters: 0.1
   populationSize: 1
   evaluationTimeLimitSeconds: 60
