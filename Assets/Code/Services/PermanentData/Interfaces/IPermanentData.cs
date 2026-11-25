@@ -13,6 +13,10 @@ public interface IPermanentData
     public void SaveSingleData(string key, string data);
     public void SaveSingleData(string key, int data);
 
+    public void SaveStructuredData<T>(string key, T data) where T : class;
+    public bool TryLoadStructuredData<T>(string key, out T data) where T : class;
+    public bool TryLoadStructuredDataFromFile<T>(string fileName, string key, out T data) where T : class;
+
     public void LoadGroupOfData(Dictionary<string, string> data);
     public void LoadGroupOfData(Dictionary<string, int> data);
 

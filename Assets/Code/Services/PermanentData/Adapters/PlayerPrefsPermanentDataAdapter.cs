@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -27,6 +28,53 @@ public class PlayerPrefsPermanentDataAdapter: IPermanentData
 
     public void SaveSingleData(string key, string data)
     {
+    }
+
+    public void SaveStructuredData<T>(string key, T data) where T : class
+    {
+        if (key == null)
+        {
+            throw new ArgumentNullException(nameof(key));
+        }
+
+        if (data == null)
+        {
+            throw new ArgumentNullException(nameof(data));
+        }
+
+        PlayerPrefs.SetString(key, JsonUtility.ToJson(data));
+    }
+
+    public bool TryLoadStructuredData<T>(string key, out T data) where T : class
+    {
+        if (key == null)
+        {
+            throw new ArgumentNullException(nameof(key));
+        }
+
+        data = null;
+        if (!PlayerPrefs.HasKey(key))
+        {
+            return false;
+        }
+
+        try
+        {
+            data = JsonUtility.FromJson<T>(PlayerPrefs.GetString(key));
+            return data != null;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"PlayerPrefsPermanentDataAdapter: structured data could not be read. {exception.Message}");
+            return false;
+        }
+    }
+
+    public bool TryLoadStructuredDataFromFile<T>(string fileName, string key, out T data) where T : class
+    {
+        data = null;
+        throw new NotSupportedException(
+            "PlayerPrefsPermanentDataAdapter cannot load structured data from a named file.");
     }
 
     public void SaveSingleData(string key, int data)
