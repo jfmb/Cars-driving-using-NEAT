@@ -499,6 +499,24 @@ namespace NeatTests
                 AssertTrue(algorithm.CurrentGeneration == 0, "Capturing the best must not advance evolution");
                 AssertTrue(algorithm.Population.Count == 3, "Capturing the best must preserve the population");
             });
+
+            RunTest("Evolution_CaptureBestGenomeUsesOnlyEvaluatedCandidates", () =>
+            {
+                var algorithm = new NeatAlgorithm(
+                    new NeatConfig { PopulationSize = 3, NumInputs = 2, NumOutputs = 1 },
+                    new Random(43));
+                algorithm.Initialize();
+                var evaluatedGenome = algorithm.Population[0];
+                var unevaluatedGenome = algorithm.Population[1];
+                evaluatedGenome.Fitness = 5;
+                unevaluatedGenome.Fitness = 100;
+
+                var capturedBest = algorithm.CaptureBestGenome(new[] { evaluatedGenome });
+                AssertTrue(ReferenceEquals(evaluatedGenome, capturedBest),
+                    "Capture should ignore genomes without valid evaluations");
+                AssertEqual(5, algorithm.BestFitness, "Unevaluated fitness must not affect best fitness");
+                AssertTrue(algorithm.CurrentGeneration == 0, "Partial capture must not advance evolution");
+            });
         }
 
         #endregion

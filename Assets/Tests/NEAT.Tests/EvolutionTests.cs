@@ -112,6 +112,24 @@ namespace NeatTests
         }
 
         [Test]
+        public void CaptureBestGenome_OnlyConsidersEvaluatedCandidates()
+        {
+            var config = new NeatConfig { PopulationSize = 5, NumInputs = 2, NumOutputs = 1 };
+            var neat = new NeatAlgorithm(config);
+            neat.Initialize();
+            var evaluatedGenome = neat.Population[0];
+            var unevaluatedGenome = neat.Population[1];
+            evaluatedGenome.Fitness = 5;
+            unevaluatedGenome.Fitness = 100;
+
+            var captured = neat.CaptureBestGenome(new[] { evaluatedGenome });
+
+            Assert.That(captured, Is.SameAs(evaluatedGenome));
+            Assert.That(neat.BestFitness, Is.EqualTo(5));
+            Assert.That(neat.CurrentGeneration, Is.Zero);
+        }
+
+        [Test]
         public void NextGeneration_ElitismPreservesBest()
         {
             var config = new NeatConfig

@@ -216,7 +216,20 @@ namespace NeatCore.Evolution
         /// </summary>
         public Genome CaptureBestGenome()
         {
-            foreach (var genome in _population)
+            return CaptureBestGenome(_population);
+        }
+
+        /// <summary>
+        /// Capture the best genome from the supplied evaluated candidates without advancing evolution.
+        /// </summary>
+        public Genome CaptureBestGenome(IEnumerable<Genome> evaluatedGenomes)
+        {
+            if (evaluatedGenomes == null)
+            {
+                throw new ArgumentNullException(nameof(evaluatedGenomes));
+            }
+
+            foreach (var genome in evaluatedGenomes)
             {
                 if (genome.Fitness > _bestFitness)
                 {
