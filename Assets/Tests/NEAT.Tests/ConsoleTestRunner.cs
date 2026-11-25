@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NeatCore.Configuration;
+using NeatCore.Evolution;
 using NeatCore.Genetics;
 using NeatCore.Speciation;
 
@@ -26,6 +27,7 @@ namespace NeatTests
 
             RunSpeciationTests();
             RunGenomeTests();
+            RunBestGenomeTests();
             RunNeuralNetworkTests();
             RunMutationTests();
             RunCrossoverTests();
@@ -469,6 +471,33 @@ namespace NeatTests
                 {
                     // Expected
                 }
+            });
+        }
+
+        #endregion
+
+        #region Best Genome Tests
+
+        private static void RunBestGenomeTests()
+        {
+            Console.WriteLine("\n--- Best Genome Tests ---");
+
+            RunTest("Evolution_CaptureBestGenomeDoesNotAdvance", () =>
+            {
+                var algorithm = new NeatAlgorithm(
+                    new NeatConfig { PopulationSize = 3, NumInputs = 2, NumOutputs = 1 },
+                    new Random(42));
+                algorithm.Initialize();
+                for (var i = 0; i < algorithm.Population.Count; i++)
+                {
+                    algorithm.Population[i].Fitness = i;
+                }
+
+                var expectedBest = algorithm.Population[2];
+                var capturedBest = algorithm.CaptureBestGenome();
+                AssertTrue(ReferenceEquals(expectedBest, capturedBest), "Should capture the current best genome");
+                AssertTrue(algorithm.CurrentGeneration == 0, "Capturing the best must not advance evolution");
+                AssertTrue(algorithm.Population.Count == 3, "Capturing the best must preserve the population");
             });
         }
 

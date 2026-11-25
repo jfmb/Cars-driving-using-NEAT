@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NeatCore.Configuration;
 using NeatCore.Evolution;
 using NeatCore.Network;
+using NeatSimulation.Persistence;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -40,6 +41,7 @@ namespace NeatSimulation.Integration
         [SerializeField, Min(0)] private int speciesAgeLimit = 15;
         [SerializeField, Min(0f)] private float speciesDecay = 0.02f;
         [SerializeField] private ActivationFunction activationFunction = ActivationFunction.Tanh;
+        [SerializeField] private NeatGenomeSaver genomeSaver;
 
         private NeatAlgorithm _algorithm;
         private bool[] _fitnessReported;
@@ -56,6 +58,7 @@ namespace NeatSimulation.Integration
 
         protected virtual int RequiredInputCount => 0;
         protected virtual int RequiredOutputCount => 1;
+        protected abstract NeatGenomeVehicleRole GenomeVehicleRole { get; }
         protected virtual string OutputCountAssertionMessage =>
             "numOutputs must be exactly 1 for vehicle steering";
         protected virtual string OutputCountExceptionMessage =>
@@ -72,6 +75,7 @@ namespace NeatSimulation.Integration
             }
 
             Assert.IsTrue(numOutputs == RequiredOutputCount, OutputCountAssertionMessage);
+            Assert.IsNotNull(genomeSaver, "genomeSaver must be != null");
         }
 
         /// <summary>
@@ -160,7 +164,13 @@ namespace NeatSimulation.Integration
             _generationComplete = true;
             if (_algorithm.CurrentGeneration + 1 >= maximumGenerations)
             {
+                var bestGenome = _algorithm.CaptureBestGenome();
                 _finished = true;
+                if (bestGenome != null)
+                {
+                    genomeSaver.Save(bestGenome, GenomeVehicleRole, numInputs, numOutputs, activationFunction);
+                }
+
                 return;
             }
 
