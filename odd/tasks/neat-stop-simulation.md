@@ -87,5 +87,14 @@ The code contains no `NeatGenomeServer`; `NeatGenomeSaver` is the existing share
 ### L3 — T1 verified at source level
 Added a Core capture overload that considers only evaluated genomes, optional coordinator subscription to the existing GameStops event, and a Stop button publisher. Focused source assertions passed for candidate filtering, Start guard and stop teardown. Regression source was added but not run because Unity tests/builds are prohibited.
 
-### L4 — T2 implementation in progress
-`NeatGenomeSaver` now caches immutable per-role best snapshots, subscribes/unsubscribes to GameStops, preserves max-generation saves and guards each role against duplicate writes. Adapter reporting updates the cache only when historical best fitness improves. Scene references and final asset checks remain in T3.
+### L4 — T2 source checks
+`NeatGenomeSaver` caches immutable per-role best snapshots, subscribes/unsubscribes to GameStops, preserves max-generation saves and guards each role against duplicate writes. Adapter reporting updates the cache only when historical best fitness improves. Focused source assertions passed; tests were not executed.
+
+### L5 — T3 scene and asset checks
+`StopSimulationButton` was cloned from the existing Start button UI, placed above it, and wired to `StopSimulationButtonPublisher`. The existing EventId was assigned to both training coordinators and the shared saver; Scene00's existing event registration was untouched. Static YAML checks passed with 1129 unique anchors, all non-null GameObject/component references resolving, Start and Stop callbacks preserved, both coordinator references and saver/event IDs correct; `git diff --check` passed after trimming whitespace only in the new YAML docs. Unity/manual tests were not run.
+
+### L6 — Restart, risk and review status
+Restart after Stop is not supported: existing `StopSimulation()` leaves `_stopRequested` true and `OnGameStarts()` rejects later starts. No restart path was added. Risk: item 6 (the event/scene shutdown behavior has no runnable regression test under the user's Unity-test prohibition). Native review is known blocked in this clone by `candidate-owner-parent-chmod-ineffective`; do not retry without a new supported POSIX-metadata review environment. No review lineage was created.
+
+### L7 — Measured implementation time and model attribution
+Phase 1 (Core stop coordination, publisher and saver integration): 7m27s (16:22:37–16:30:04). Phase 2 (training scene wiring and source/asset validation): 5m22s (16:30:04–16:35:26). Total through final static checks: 12m49s (16:22:37–16:35:26), before commit/review close. Active parent model: `opencode-go-console/gpt-6-luna`; catalog inventory contained 36 entries. The configured explorer's exact model ID is not exposed; no implementation writer was delegated.
