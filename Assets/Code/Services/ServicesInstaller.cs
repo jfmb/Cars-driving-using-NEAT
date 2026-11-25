@@ -7,7 +7,8 @@ public enum AllScenes
     Scene00,
     Scene01_1,
     Scene01,
-    Scene02NEATRace
+    Scene02NEATRaceTrainning,
+    Scene03NEATRaceTest
 }
 namespace Services
 {

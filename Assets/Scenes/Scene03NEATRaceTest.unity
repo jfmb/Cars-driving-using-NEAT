@@ -3991,31 +3991,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 309350665}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7e2c1c1f986c4b8ca3d01f37a6b4e59d, type: 3}
+  m_Script: {fileID: 11500000, guid: 65d45fd7929642308fe8f15ecc329f7d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Integration.NeatSimulationAdapter
-  maximumGenerations: 1000
-  numInputs: 5
-  numOutputs: 1
-  useRandomSeed: 0
-  randomSeed: 12345
-  mutationProbability: 0.8
-  crossoverProbability: 0.75
-  addConnectionProbability: 0.03
-  addNodeProbability: 0.03
-  enableDisableConnectionProbability: 0.01
-  weightMutationRate: 0.5
-  weightMutationAmount: 0.5
-  weightReplacementProbability: 0.03
-  maxWeight: 6
-  elitismCount: 1
-  compatibilityThreshold: 3
-  excessCoefficient: 1
-  disjointCoefficient: 1
-  weightCoefficient: 0.2
-  speciesAgeLimit: 15
-  speciesDecay: 0.02
-  activationFunction: 0
+  m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Integration.PretrainedNeatSimulationAdapter
+  vehicleRole: 0
 --- !u!4 &309350667
 Transform:
   m_ObjectHideFlags: 0
@@ -7464,7 +7443,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &649971854
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7950,6 +7929,51 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 683960351}
   m_CullTransparentMesh: 1
+--- !u!114 &690000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1703867200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c6f57c855da449fb9ba3357aeaaa2f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Persistence.NeatGenomeLoader
+  fileName: gameInfo.txt
+  dataLoaderCompletedEventId: {fileID: 11400000, guid: 833e98138cc540e6ad39f519ea0c235b, type: 2}
+  constantSpeedAdapter: {fileID: 309350666}
+  adaptiveSpeedAdapter: {fileID: 1159299441}
+--- !u!114 &690000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1703867200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 015cf191bbb7e0c40a2bd5b55ef4d02e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneStarter
+  dataLoaderCompletedEventId: {fileID: 11400000, guid: 833e98138cc540e6ad39f519ea0c235b, type: 2}
+  startersAtAwake:
+  - {fileID: 690000003}
+  startersAtStart: []
+--- !u!114 &690000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1703867200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33ec70da31fe44798e0e05054f5d5fe5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameObjectActivationStarter
+  gameObjectToActivate: {fileID: 649971853}
 --- !u!1 &691430508
 GameObject:
   m_ObjectHideFlags: 0
@@ -13947,31 +13971,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1159299440}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ae88da2929394378a94f2ba3f7cb5f91, type: 3}
+  m_Script: {fileID: 11500000, guid: 65d45fd7929642308fe8f15ecc329f7d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Integration.AdaptiveNeatSimulationAdapter
-  maximumGenerations: 100
-  numInputs: 5
-  numOutputs: 2
-  useRandomSeed: 0
-  randomSeed: 0
-  mutationProbability: 0.8
-  crossoverProbability: 0.75
-  addConnectionProbability: 0.03
-  addNodeProbability: 0.03
-  enableDisableConnectionProbability: 0.01
-  weightMutationRate: 0.5
-  weightMutationAmount: 0.5
-  weightReplacementProbability: 0.03
-  maxWeight: 6
-  elitismCount: 1
-  compatibilityThreshold: 3
-  excessCoefficient: 1
-  disjointCoefficient: 1
-  weightCoefficient: 0.2
-  speciesAgeLimit: 15
-  speciesDecay: 0.02
-  activationFunction: 0
+  m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Integration.PretrainedNeatSimulationAdapter
+  vehicleRole: 1
 --- !u!4 &1159299442
 Transform:
   m_ObjectHideFlags: 0
@@ -20861,7 +20864,7 @@ MonoBehaviour:
   - {fileID: 1122760781}
   - {fileID: 1659165380}
   spawnSpacingMeters: 0.1
-  populationSize: 20
+  populationSize: 1
   evaluationTimeLimitSeconds: 60
   neatSimulationAdapter: {fileID: 1159299441}
 --- !u!4 &1658371266
@@ -21123,6 +21126,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1703867202}
   - component: {fileID: 1703867201}
+  - component: {fileID: 690000001}
+  - component: {fileID: 690000002}
+  - component: {fileID: 690000003}
   m_Layer: 0
   m_Name: NeatSimulationCoordinator
   m_TagString: Untagged
@@ -21157,7 +21163,7 @@ MonoBehaviour:
   - {fileID: 1122760781}
   - {fileID: 1659165380}
   spawnSpacingMeters: 0.1
-  populationSize: 20
+  populationSize: 1
   evaluationTimeLimitSeconds: 60
   neatSimulationAdapter: {fileID: 309350666}
 --- !u!4 &1703867202

@@ -401,6 +401,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f90d8d443a154814850c396a951966b3, type: 2}
   - {fileID: 11400000, guid: 85e0e5a3ab2bd7849a34292539dbe690, type: 2}
   - {fileID: 11400000, guid: 6e70ecf244d2bb44f9ab7b1c77ad1374, type: 2}
+  - {fileID: 11400000, guid: 6d336e5fbce340941b7a0c315444f9b3, type: 2}
 --- !u!1 &1589434360
 GameObject:
   m_ObjectHideFlags: 0
@@ -511,7 +512,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07011dfe983618041bd08d361c7c13ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Services.ServicesInstaller
-  nextScene: 3
+  nextScene: 4
   languagesInstaller: {fileID: 673903388}
   permanentDataFileName: gameInfo.txt
   otherGameServicesToInstall:

@@ -1,11 +1,12 @@
 # Project Status
 
-Snapshot updated on 2026-11-21. This is a status summary, not a replacement for the architecture documentation or the Unity Inspector.
+Snapshot updated on 2026-11-25. This is a status summary, not a replacement for the architecture documentation or the Unity Inspector.
 
 ## Project configuration
 
 - Unity Editor: `6000.6.0f1`.
-- Build Settings order is `Scene00` (0) → `Scene01.1` (1) → `Scene01MainMenu` (2) → legacy `Scene02.unity` (3). `Scene02NEATRace.unity` is not in Build Settings, and the current main-menu route still references the legacy path; this task leaves navigation/build settings unchanged.
+- The legacy `Scene02NEATRace.unity` asset was replaced by `Assets/Scenes/Scene02NEATRaceTrainning.unity` (training) and `Assets/Scenes/Scene03NEATRaceTest.unity` (non-evolving test scene), and `AllScenes` now orders `Scene00` (0) → `Scene01_1` (1) → `Scene01` (2) → `Scene02NEATRaceTrainning` (3) → `Scene03NEATRaceTest` (4).
+- `ServicesInstaller.StartNextScene()` and the loading screen cast these `AllScenes` values to build indices. `ProjectSettings/EditorBuildSettings.asset` now lists the renamed training scene at index 3 and the test scene at index 4; paths, GUIDs and enum ordering were checked structurally. Unity/manual validation has not been performed (see Verification status).
 - The project uses its Service Locator and ScriptableObject-backed `EventQueue`; see `Architecture/ServiceLocator.md` and `Architecture/EventSystem.md` for authoritative API and lifecycle details.
 - `ServiceLocator` clears its static registrations at `RuntimeInitializeLoadType.SubsystemRegistration`, supporting the enabled Enter Play Mode Options configuration that skips domain reload.
 
@@ -13,8 +14,8 @@ Snapshot updated on 2026-11-21. This is a status summary, not a replacement for 
 
 ### Loading flow
 
-- Scene00 initializes services, then transitions to `Scene01.1`.
-- Scene01.1 displays the localized `Loading` string and a timed progress bar (default duration: 10 seconds), then publishes the existing integer scene-load event for Scene02.
+- Scene00 initializes services; its current serialized `ServicesInstaller.nextScene` value is 3, which maps to the training scene with the enum-aligned Build Settings order. This task leaves that routing value unchanged.
+- Scene01.1 displays the localized `Loading` string and a timed progress bar (default duration: 10 seconds), then publishes the existing integer scene-load event with serialized destination value 2. Confirm the intended bootstrap/loading-screen route in the Editor after the scene-order change.
 - `LoadSceneEventListener` validates the received build index and loads the destination asynchronously. It supports optional toggled GameObjects and an optional `Image` progress bar.
 
 ### Workday clock
@@ -50,13 +51,21 @@ Snapshot updated on 2026-11-21. This is a status summary, not a replacement for 
 - Scene02's `SceneStarter` begins `SceneSaver` in `Awake` and waits for the installed `DataLoaderCompleted` simple event before running `startersAtAwake`; the event is published after all configured save loaders finish restoring. `startersAtStart` remains on the normal `Start` path.
 - The main-menu Continue button is hidden when no compatible save is available and uses the existing scene-load event to continue.
 
-### NEAT vehicle simulation
+### NEAT vehicle simulation and genome persistence
 
-- `Assets/Scenes/Scene02NEATRace.unity` now has an overlay Canvas with a Start Simulation button. The button publishes the existing `GameStartsEvent` via `StartSimulationButtonPublisher`; Scene00's `EventsInstaller` registers the existing `GameStartsSimpleEventSO`.
-- `NeatSimulationCoordinator` subscribes through `ServiceLocator`/`EventQueue`, guards repeated starts, creates the configured population beneath `Scenario/Cars`, and starts one path-based evaluation per vehicle. The scene uses the existing `raceCarRed` instance as its runtime prototype and serializes 39 ordered centerline points; no road or boundary transforms were changed.
+- `Assets/Scenes/Scene02NEATRaceTrainning.unity` (training) and `Assets/Scenes/Scene03NEATRaceTest.unity` (test) replace the legacy `Scene02NEATRace.unity`. Both keep an overlay Canvas whose Start Simulation button publishes the existing `GameStartsEvent` via `StartSimulationButtonPublisher`; Scene00's `EventsInstaller` registers the existing `GameStartsSimpleEventSO`.
+- `NeatSimulationCoordinator` subscribes through `ServiceLocator`/`EventQueue`, guards repeated starts, creates the configured population beneath `Scenario/Cars`, and starts one path-based evaluation per vehicle. The scenes use the existing `raceCarRed` instance as their runtime prototype and serialize 39 ordered centerline points; no road or boundary transforms were changed.
 - Vehicle components are `VehicleSensors`, `VehicleController`, and `VehicleEvaluation`. Sensors raycast the configured TrackBoundary layer; steering is clamped to `[-1,1]`; constant positive speed and steering are applied only when a Core policy is present. Fitness is measured independently from cumulative track-path progress, with lap count, collision and time-limit outcomes.
-- `Documentation/NEAT/SimulationIntegration.md` defines the minimal `INeatSimulationAdapter` / `INeatVehicleController` contract. The adapter is intentionally unassigned until Junie's NEAT Core is available; no autonomous driving or NEAT training is claimed.
-- The simulation scene remains absent from Build Settings and is not reachable through the current main-menu path; player navigation/build settings remain a separate task.
+- `Documentation/NEAT/SimulationIntegration.md` defines the minimal `INeatSimulationAdapter` / `INeatVehicleController` contract.
+
+#### Genome persistence
+
+- The constant-speed (`5` inputs / `1` output) and adaptive-speed (`5` inputs / `2` outputs) training adapters each save their best genome once the final population has been evaluated, including a winner from the terminal generation; the capture does not change fitness scoring or advance evolution.
+- `NeatGenomeSaver` writes a versioned `NeatGenomeRecord` (schema version, vehicle role, input/output counts, activation function, and a Unity-independent `GenomeSnapshot`) under the stable role keys `neat.genome.constant-speed` and `neat.genome.adaptive-speed` through the structured `IPermanentData` overloads, stored as JSON strings in the existing versioned `gameInfo.txt` file envelope.
+- `NeatGenomeLoader` in the test scene reads both role keys from the Inspector-selected file (`gameInfo.txt` by default), validates schema, role, shape, activation enum and gene integrity for both records, and only then prepares and assigns one controller to each of the two fixed `PretrainedNeatSimulationAdapter`s and publishes the existing `DataLoaderCompletedSimpleEventSO` (already registered exactly once by Scene00's `EventsInstaller`). A failed or partial load publishes nothing and leaves both coordinators idle.
+- The test scene's Start button is initially inactive; `SceneStarter` runs its `GameObjectActivationStarter` when `DataLoaderCompleted` arrives, activating the Start UI, whose press publishes the existing `GameStartsEvent` and starts both coordinators. The test adapters serve exactly one loaded controller per vehicle and never evolve genomes.
+- `Documentation/Architecture/NeatGenomePersistence.md` documents this save/load flow in detail.
+- Unity compilation, Editor wiring, builds and runtime validation for this persistence work have not been run; see Verification status.
 
 ## Verification status
 
@@ -75,6 +84,7 @@ Snapshot updated on 2026-11-21. This is a status summary, not a replacement for 
 - Player state-machine Play Mode checks passed for New Game initialization, standing-to-seated-to-standing transitions, sitting on two distinct chairs, saving/resolving each seated ID, and continuing while seated on the second chair.
 - The typed save/load Play Mode check passed for player, person-data and interactable records, restoration, and clearing save data for New Game.
 - NEAT infrastructure verification: live Editor `unity recompile` passed with zero errors/warnings after the runtime fixes. Play Mode booted from Scene00, confirmed the EventQueue and `GameStartsEvent` sender, then loaded `Scene02NEATRace`; a simulated pointer-click through the Button's `ExecuteEvents` handler spawned four active evaluation vehicles. A duplicate click did not instantiate another population. All four remained collision-free and incomplete during the check, with no Core adapter assigned; no autonomous driving or NEAT training was tested. This used an Editor pointer-event simulation, not a physical mouse click or player build.
+- NEAT genome persistence: Unity, Editor operations, builds and runtime tests were **not run** for the genome-snapshot/structured-persistence, terminal-best-capture and test-scene loader work, per project instruction. The checks performed were source-level only: persistence interface/adapter contracts, saver/loader validation logic, training- and test-scene YAML structure (two role-matched test adapters, shared saver assigned to both training adapters, loader references, initially inactive Start UI, event IDs) and the single existing `DataLoaderCompletedSimpleEventSO` registration in Scene00. Compilation, scene wiring and manual/Play Mode validation remain outstanding.
 - No player build or visual review in an interactive Editor session is recorded here. There is no project CI/build pipeline or automated test assembly; batchmode checks were temporary validation workflows.
 
 ## Remaining setup
@@ -83,3 +93,5 @@ Snapshot updated on 2026-11-21. This is a status summary, not a replacement for 
 2. Review the clock text's placement and appearance in an interactive Editor/game view and validate the default eight-minute workday at normal scale.
 3. Perform a player build when a target platform and release configuration are available.
 4. Verify file persistence across application restarts, including malformed-file recovery and `gameInfo.txt` placement on target platforms.
+5. In the Editor, confirm the intended bootstrap/loading-screen route after the enum-aligned order: Scene00's serialized `nextScene` is 3 (training), while Scene01.1's serialized destination is 2 (`Scene01MainMenu`). No route values were changed in this task.
+6. Validate the NEAT genome persistence flow in the Editor: train once to produce both role-keyed genome records, then open `Scene03NEATRaceTest` and confirm Start stays hidden on a missing, stale or corrupt file and activates only after both genomes validate, with each vehicle driven by its loaded controller and no evolution.
