@@ -13616,7 +13616,7 @@ Transform:
   m_GameObject: {fileID: 1122760779}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.70908433, z: -0, w: 0.7051237}
-  m_LocalPosition: {x: -23.7, y: -0.000000048428774, z: -9.8}
+  m_LocalPosition: {x: -23.66, y: -0.000000048428774, z: -1.86}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14254,7 +14254,7 @@ MonoBehaviour:
   numInputs: 5
   numOutputs: 2
   useRandomSeed: 0
-  randomSeed: 0
+  randomSeed: 12345
   mutationProbability: 0.8
   crossoverProbability: 0.75
   addConnectionProbability: 0.03
@@ -14814,7 +14814,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea45b619db732fe4398497d20e06fcd8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Vehicles.VehicleController
-  speed: 30
+  speed: 40
   steeringDegreesPerSecond: 180
 --- !u!114 &1178104366
 MonoBehaviour:
@@ -21164,7 +21164,7 @@ MonoBehaviour:
   - {fileID: 1122760781}
   spawnSpacingMeters: 0.1
   populationSize: 20
-  evaluationTimeLimitSeconds: 60
+  evaluationTimeLimitSeconds: 30
   neatSimulationAdapter: {fileID: 1159299441}
 --- !u!4 &1658371266
 Transform:
@@ -21461,7 +21461,7 @@ MonoBehaviour:
   - {fileID: 1122760781}
   spawnSpacingMeters: 0.1
   populationSize: 20
-  evaluationTimeLimitSeconds: 60
+  evaluationTimeLimitSeconds: 30
   neatSimulationAdapter: {fileID: 309350666}
 --- !u!4 &1703867202
 Transform:

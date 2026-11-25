@@ -7941,7 +7941,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c6f57c855da449fb9ba3357aeaaa2f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Persistence.NeatGenomeLoader
-  fileName: gameInfo.txt
+  fileName: gameInfo_speed30.txt
   dataLoaderCompletedEventId: {fileID: 11400000, guid: 833e98138cc540e6ad39f519ea0c235b, type: 2}
   constantSpeedAdapter: {fileID: 309350666}
   adaptiveSpeedAdapter: {fileID: 1159299441}

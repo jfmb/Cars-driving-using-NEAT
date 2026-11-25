@@ -1,36 +1,38 @@
+
 using System;
 using System.Collections.Generic;
 
 namespace NeatSimulation.Vehicles
 {
     /// <summary>
-    /// Plain C# adaptive run state with ordered progress and time-ranked clean completion.
+    /// Plain C# adaptive run state with lap-based progress and time-limited evaluation.
     /// </summary>
     public sealed class AdaptiveVehicleEvaluationRun
     {
-        private const float CleanCompletionReward = 2f;
-
         private readonly IReadOnlyList<VehicleCheckpoint> _checkpoints;
         private readonly float _timeLimitSeconds;
         private float _elapsed;
         private int _nextCheckpointIndex;
         private int _checkpointsReached;
+        private int _lapsCompleted;
         private bool _isComplete;
         private bool _isCleanCompletion;
 
         public bool IsComplete => _isComplete;
         public bool IsCleanCompletion => _isCleanCompletion;
         public int CheckpointsReached => _checkpointsReached;
+        public int LapsCompleted => _lapsCompleted;
 
-        public float Fitness => _isCleanCompletion
-            ? CleanCompletionReward + (_timeLimitSeconds - _elapsed)
-            : _checkpoints.Count == 0
-                ? 0f
-                : (float)_checkpointsReached / (_checkpoints.Count + 1f);
+        public float Fitness => _checkpoints.Count == 0
+            ? 0f
+            : _lapsCompleted + (float)_nextCheckpointIndex / _checkpoints.Count;
 
-        public AdaptiveVehicleEvaluationRun(IReadOnlyList<VehicleCheckpoint> checkpoints, float timeLimitSeconds)
+        public AdaptiveVehicleEvaluationRun(
+            IReadOnlyList<VehicleCheckpoint> checkpoints,
+            float timeLimitSeconds)
         {
             _checkpoints = checkpoints ?? throw new ArgumentNullException(nameof(checkpoints));
+
             var configuredCheckpoints = new HashSet<VehicleCheckpoint>();
             for (var i = 0; i < _checkpoints.Count; i++)
             {
@@ -86,6 +88,7 @@ namespace NeatSimulation.Vehicles
             }
 
             _elapsed = Math.Min(_elapsed + deltaTime, _timeLimitSeconds);
+
             if (_elapsed >= _timeLimitSeconds)
             {
                 _isComplete = true;
@@ -94,7 +97,8 @@ namespace NeatSimulation.Vehicles
 
         public bool TryReachCheckpoint(VehicleCheckpoint checkpoint)
         {
-            if (_isComplete || checkpoint == null || _nextCheckpointIndex >= _checkpoints.Count ||
+            if (_isComplete || checkpoint == null ||
+                _nextCheckpointIndex >= _checkpoints.Count ||
                 checkpoint != _checkpoints[_nextCheckpointIndex])
             {
                 return false;
@@ -102,10 +106,12 @@ namespace NeatSimulation.Vehicles
 
             _nextCheckpointIndex++;
             _checkpointsReached++;
+
             if (_nextCheckpointIndex == _checkpoints.Count)
             {
+                _lapsCompleted++;
+                _nextCheckpointIndex = 0;
                 _isCleanCompletion = true;
-                _isComplete = true;
             }
 
             return true;
