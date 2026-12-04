@@ -36,6 +36,13 @@ namespace NeatSimulation.Vehicles
         private float _steeringRadiansPerSecond;
         private float _currentSpeed;
 
+        private float _speedForUI;
+
+        public override float GetCurrentSpeed()
+        {
+            return _currentSpeed;
+        }
+        
         private void Awake()
         {
             ValidateConfiguration();
@@ -63,15 +70,19 @@ namespace NeatSimulation.Vehicles
                 ? Mathf.Clamp(control.Steering, MinSteering, MaxSteering)
                 : 0f;
             var targetSpeed = GetTargetSpeed(control.NormalizedTargetSpeed);
+ 
             var speedChangeRate = targetSpeed > _currentSpeed ? accelerationRate : decelerationRate;
             _currentSpeed = Mathf.MoveTowards(
                 _currentSpeed,
                 targetSpeed,
                 speedChangeRate * Time.fixedDeltaTime);
 
-            // The raceCarRed model's nose points along local -Z.
+            // The raceCar model's nose points along local -Z.
             _rigidbody.linearVelocity = -transform.forward * _currentSpeed;
             _rigidbody.angularVelocity = transform.up * (steering * _steeringRadiansPerSecond);
+
+            _speedForUI = _currentSpeed;
+            Debug.Log("Speed for Ui: " + _speedForUI);
         }
 
         private float GetTargetSpeed(float normalizedTargetSpeed)

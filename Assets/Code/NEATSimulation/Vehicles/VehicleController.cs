@@ -27,6 +27,12 @@ namespace NeatSimulation.Vehicles
         private Rigidbody _rigidbody;
         private float _steeringRadiansPerSecond;
 
+        
+        public override float GetCurrentSpeed()
+        {
+            return speed;
+        }
+
         private void Awake()
         {
             Assert.IsTrue(speed > 0f, "speed must be > 0");

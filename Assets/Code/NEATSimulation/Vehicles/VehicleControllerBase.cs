@@ -14,5 +14,6 @@ namespace NeatSimulation.Vehicles
         public abstract void ResetCollisionState();
         public abstract void StopAfterEvaluation();
         public abstract VehicleEvaluationBase GetOrAddEvaluation();
+        public abstract float GetCurrentSpeed();
     }
 }

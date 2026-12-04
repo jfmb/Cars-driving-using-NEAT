@@ -3,8 +3,10 @@ using NeatSimulation.Integration;
 using NeatSimulation.Vehicles;
 using Services.EventQueue;
 using Services.EventQueue.Events.ScriptableObjects;
+using Unity.VectorGraphics;
 using UnityEngine;
 using UnityEngine.Assertions;
+using UnityEngine.SceneManagement;
 
 namespace NeatSimulation.Simulation
 {
@@ -85,10 +87,6 @@ namespace NeatSimulation.Simulation
             StartSimulation();
         }
 
-        private void OnGameStops()
-        {
-            StopSimulation();
-        }
 
         private void StartSimulation()
         {
@@ -266,12 +264,20 @@ namespace NeatSimulation.Simulation
         /// <summary>
         /// Stops the simulation and discards the current vehicle evaluations.
         /// </summary>
+        
+        private void OnGameStops()
+        {
+            StopSimulation();
+        }
+
         public void StopSimulation()
         {
             _stopRequested = true;
             _simulationStarted = false;
             DestroyCurrentVehicles();
             _individualEvaluations.Clear();
+
+            SceneManager.LoadScene((int)AllScenes.Scene01_1);
         }
 
         private void DestroyCurrentVehicles()
