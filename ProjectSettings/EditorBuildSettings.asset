@@ -15,7 +15,10 @@ EditorBuildSettings:
     path: Assets/Scenes/Scene01MainMenu.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
-    path: Assets/Scenes/Scene02NEATRace.unity
+    path: Assets/Scenes/Scene02NEATRaceTrainning.unity
     guid: bd2bba7484c8fe143a19748843e18f5e
+  - enabled: 1
+    path: Assets/Scenes/Scene03NEATRaceTest.unity
+    guid: 927d84d6d01be234895902be37eb244b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

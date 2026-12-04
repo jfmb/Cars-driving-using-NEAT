@@ -18,6 +18,7 @@ namespace NeatSimulation.Simulation
     public class NeatSimulationCoordinator : MonoBehaviour
     {
         [SerializeField] private EventId gameStartsEventId;
+        [SerializeField] private EventId gameStopsEventId;
         [SerializeField] private Transform carsContainer;
         [SerializeField] private GameObject vehiclePrefab;
         [SerializeField] private Transform raceStartPoint;
@@ -32,6 +33,7 @@ namespace NeatSimulation.Simulation
 
         private readonly List<IndividualEvaluation> _individualEvaluations = new List<IndividualEvaluation>();
         private INeatSimulationAdapter _neatSimulationAdapter;
+        private SimpleEvent _gameStopsEvent;
         private bool _simulationStarted;
         private bool _stopRequested;
 
@@ -59,9 +61,17 @@ namespace NeatSimulation.Simulation
 
         private void OnEnable()
         {
-            var gameStartsEvent =
-                (SimpleEvent)ServiceLocator.GetService<EventQueue>().GetEventWithEventId(gameStartsEventId);
+            var eventQueue = ServiceLocator.GetService<EventQueue>();
+            var gameStartsEvent = (SimpleEvent)eventQueue.GetEventWithEventId(gameStartsEventId);
             gameStartsEvent.SimpleEventSender += OnGameStarts;
+
+            if (gameStopsEventId == null)
+            {
+                return;
+            }
+
+            _gameStopsEvent = (SimpleEvent)eventQueue.GetEventWithEventId(gameStopsEventId);
+            _gameStopsEvent.SimpleEventSender += OnGameStops;
         }
 
         private void OnGameStarts()
@@ -73,6 +83,11 @@ namespace NeatSimulation.Simulation
 
             _simulationStarted = true;
             StartSimulation();
+        }
+
+        private void OnGameStops()
+        {
+            StopSimulation();
         }
 
         private void StartSimulation()
@@ -279,6 +294,11 @@ namespace NeatSimulation.Simulation
             var gameStartsEvent =
                 (SimpleEvent)ServiceLocator.GetService<EventQueue>().GetEventWithEventId(gameStartsEventId);
             gameStartsEvent.SimpleEventSender -= OnGameStarts;
+
+            if (_gameStopsEvent != null)
+            {
+                _gameStopsEvent.SimpleEventSender -= OnGameStops;
+            }
         }
     }
 }

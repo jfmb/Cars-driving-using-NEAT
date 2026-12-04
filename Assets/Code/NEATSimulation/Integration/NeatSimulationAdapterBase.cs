@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using NeatCore.Configuration;
 using NeatCore.Evolution;
+using NeatCore.Genetics;
 using NeatCore.Network;
+using NeatSimulation.Persistence;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -40,11 +42,14 @@ namespace NeatSimulation.Integration
         [SerializeField, Min(0)] private int speciesAgeLimit = 15;
         [SerializeField, Min(0f)] private float speciesDecay = 0.02f;
         [SerializeField] private ActivationFunction activationFunction = ActivationFunction.Tanh;
+        [SerializeField] private NeatGenomeSaver genomeSaver;
 
         private NeatAlgorithm _algorithm;
         private bool[] _fitnessReported;
+        private readonly List<Genome> _evaluatedGenomes = new List<Genome>();
         private int _reportedFitnessCount;
         private int _populationSize;
+        private double _latestCachedBestFitness = double.NegativeInfinity;
         private bool _generationComplete;
         private bool _finished;
 
@@ -56,6 +61,7 @@ namespace NeatSimulation.Integration
 
         protected virtual int RequiredInputCount => 0;
         protected virtual int RequiredOutputCount => 1;
+        protected abstract NeatGenomeVehicleRole GenomeVehicleRole { get; }
         protected virtual string OutputCountAssertionMessage =>
             "numOutputs must be exactly 1 for vehicle steering";
         protected virtual string OutputCountExceptionMessage =>
@@ -72,6 +78,7 @@ namespace NeatSimulation.Integration
             }
 
             Assert.IsTrue(numOutputs == RequiredOutputCount, OutputCountAssertionMessage);
+            Assert.IsNotNull(genomeSaver, "genomeSaver must be != null");
         }
 
         /// <summary>
@@ -90,6 +97,7 @@ namespace NeatSimulation.Integration
                 _populationSize = populationSize;
                 _algorithm = new NeatAlgorithm(CreateConfig(populationSize));
                 _algorithm.Initialize();
+                _latestCachedBestFitness = double.NegativeInfinity;
             }
             else
             {
@@ -110,6 +118,7 @@ namespace NeatSimulation.Integration
 
             var population = _algorithm.Population;
             _fitnessReported = new bool[population.Count];
+            _evaluatedGenomes.Clear();
             _reportedFitnessCount = 0;
             var controllers = new List<INeatVehicleController>(population.Count);
             for (var i = 0; i < population.Count; i++)
@@ -149,9 +158,17 @@ namespace NeatSimulation.Integration
                 fitness = 0f;
             }
 
-            _algorithm.Population[individualId].Fitness = fitness;
+            var genome = _algorithm.Population[individualId];
+            genome.Fitness = fitness;
             _fitnessReported[individualId] = true;
+            _evaluatedGenomes.Add(genome);
             _reportedFitnessCount++;
+            var bestGenome = _algorithm.CaptureBestGenome(_evaluatedGenomes);
+            if (bestGenome != null && _algorithm.BestFitness > _latestCachedBestFitness)
+            {
+                _latestCachedBestFitness = _algorithm.BestFitness;
+                genomeSaver.CacheLatest(bestGenome, GenomeVehicleRole, numInputs, numOutputs, activationFunction);
+            }
             if (_reportedFitnessCount != _fitnessReported.Length)
             {
                 return;
@@ -160,7 +177,13 @@ namespace NeatSimulation.Integration
             _generationComplete = true;
             if (_algorithm.CurrentGeneration + 1 >= maximumGenerations)
             {
+                var currentBestGenome = _algorithm.CaptureBestGenome();
                 _finished = true;
+                if (currentBestGenome != null)
+                {
+                    genomeSaver.Save(currentBestGenome, GenomeVehicleRole, numInputs, numOutputs, activationFunction);
+                }
+
                 return;
             }
 

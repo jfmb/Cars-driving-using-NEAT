@@ -33,6 +33,71 @@ public class FilePermanentDataAdapter : IPermanentData
         _stringData.TryGetValue(key, out data);
     }
 
+    public void SaveStructuredData<T>(string key, T data) where T : class
+    {
+        ValidateKey(key);
+        if (data == null)
+        {
+            throw new ArgumentNullException(nameof(data));
+        }
+
+        SaveSingleData(key, JsonUtility.ToJson(data));
+    }
+
+    public bool TryLoadStructuredData<T>(string key, out T data) where T : class
+    {
+        ValidateKey(key);
+        _stringData.TryGetValue(key, out var json);
+        return TryDeserializeStructuredData(json, out data);
+    }
+
+    public bool TryLoadStructuredDataFromFile<T>(string fileName, string key, out T data) where T : class
+    {
+        ValidateKey(key);
+        data = null;
+        if (!IsSafeFileName(fileName))
+        {
+            Debug.LogError($"FilePermanentDataAdapter: '{fileName}' must be a file name.");
+            return false;
+        }
+
+        var path = Path.Combine(_directoryPath, fileName);
+        if (!TryReadFile(path, out var fileData))
+        {
+            return false;
+        }
+
+        foreach (var entry in fileData.strings)
+        {
+            if (entry.key == key)
+            {
+                return TryDeserializeStructuredData(entry.value, out data);
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryDeserializeStructuredData<T>(string json, out T data) where T : class
+    {
+        data = null;
+        if (string.IsNullOrEmpty(json))
+        {
+            return false;
+        }
+
+        try
+        {
+            data = JsonUtility.FromJson<T>(json);
+            return data != null;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"FilePermanentDataAdapter: structured data could not be read. {exception.Message}");
+            return false;
+        }
+    }
+
     private static void ValidateKey(string key)
     {
         if (key == null)
@@ -339,8 +404,7 @@ public class FilePermanentDataAdapter : IPermanentData
             return DefaultFileName;
         }
 
-        if (fileName == "." || fileName == ".." || Path.IsPathRooted(fileName) ||
-            fileName.IndexOf('/') >= 0 || fileName.IndexOf('\\') >= 0 || Path.GetFileName(fileName) != fileName)
+        if (!IsSafeFileName(fileName))
         {
             Debug.LogError($"FilePermanentDataAdapter: '{fileName}' must be a file name. " +
                            $"Using '{DefaultFileName}'.");
@@ -348,6 +412,13 @@ public class FilePermanentDataAdapter : IPermanentData
         }
 
         return fileName;
+    }
+
+    private static bool IsSafeFileName(string fileName)
+    {
+        return !string.IsNullOrWhiteSpace(fileName) && fileName != "." && fileName != ".." &&
+               !Path.IsPathRooted(fileName) && fileName.IndexOf('/') < 0 && fileName.IndexOf('\\') < 0 &&
+               Path.GetFileName(fileName) == fileName;
     }
 
     private void LoadFromDisk()

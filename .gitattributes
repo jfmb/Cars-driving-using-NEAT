@@ -170,4 +170,10 @@ Packages/packages-lock.json linguist-generated
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
 
+
+# Exclude ShaderLab from GitHub language statistics
+*.shader linguist-detectable=false
+*.shadergraph linguist-detectable=false
+*.shadersubgraph linguist-detectable=false
+
 * text=auto eol=lf

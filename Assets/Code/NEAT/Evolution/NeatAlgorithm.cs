@@ -107,15 +107,7 @@ namespace NeatCore.Evolution
         /// </summary>
         public void NextGeneration()
         {
-            // Track the best genome
-            foreach (var genome in _population)
-            {
-                if (genome.Fitness > _bestFitness)
-                {
-                    _bestFitness = genome.Fitness;
-                    _bestGenome = genome;
-                }
-            }
+            CaptureBestGenome();
 
             // Apply fitness sharing
             _speciationManager.ApplyFitnessSharing();
@@ -217,6 +209,36 @@ namespace NeatCore.Evolution
             }
 
             _currentGeneration++;
+        }
+
+        /// <summary>
+        /// Capture the best genome in the current population without advancing evolution.
+        /// </summary>
+        public Genome CaptureBestGenome()
+        {
+            return CaptureBestGenome(_population);
+        }
+
+        /// <summary>
+        /// Capture the best genome from the supplied evaluated candidates without advancing evolution.
+        /// </summary>
+        public Genome CaptureBestGenome(IEnumerable<Genome> evaluatedGenomes)
+        {
+            if (evaluatedGenomes == null)
+            {
+                throw new ArgumentNullException(nameof(evaluatedGenomes));
+            }
+
+            foreach (var genome in evaluatedGenomes)
+            {
+                if (genome.Fitness > _bestFitness)
+                {
+                    _bestFitness = genome.Fitness;
+                    _bestGenome = genome;
+                }
+            }
+
+            return _bestGenome;
         }
 
         /// <summary>

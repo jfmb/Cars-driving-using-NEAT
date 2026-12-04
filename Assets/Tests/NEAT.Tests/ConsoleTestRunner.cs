@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NeatCore.Configuration;
+using NeatCore.Evolution;
 using NeatCore.Genetics;
 using NeatCore.Speciation;
 
@@ -26,6 +27,7 @@ namespace NeatTests
 
             RunSpeciationTests();
             RunGenomeTests();
+            RunBestGenomeTests();
             RunNeuralNetworkTests();
             RunMutationTests();
             RunCrossoverTests();
@@ -412,6 +414,108 @@ namespace NeatTests
                 var firstConn = genome.ConnectionGenes[0];
                 AssertTrue(genome.HasConnection(firstConn.InNodeId, firstConn.OutNodeId), "Should find existing connection");
                 AssertTrue(!genome.HasConnection(999, 888), "Should not find non-existent connection");
+            });
+
+            RunTest("GenomeSnapshot_RoundTripPreservesGenomeData", () =>
+            {
+                var genome = factory.CreateInitialGenome(17, config, random);
+                genome.Generation = 8;
+                genome.Fitness = 91.25;
+                genome.AdjustedFitness = 30.5;
+                genome.SpeciesId = 4;
+                genome.ConnectionGenes[0].Weight = 0.375f;
+                genome.ConnectionGenes[0].Enabled = false;
+
+                var snapshot = GenomeSnapshot.FromGenome(genome);
+                genome.NodeGenes.Clear();
+                genome.ConnectionGenes.Clear();
+                var restored = snapshot.ToGenome();
+
+                AssertTrue(restored.Id == 17, "Snapshot should preserve genome ID");
+                AssertTrue(restored.Generation == 8, "Snapshot should preserve generation");
+                AssertEqual(91.25, restored.Fitness, "Snapshot should preserve fitness");
+                AssertEqual(30.5, restored.AdjustedFitness, "Snapshot should preserve adjusted fitness");
+                AssertTrue(restored.SpeciesId == 4, "Snapshot should preserve species ID");
+                AssertTrue(restored.NodeGenes.Count == 4, "Snapshot should copy node genes");
+                AssertTrue(restored.ConnectionGenes.Count == 3, "Snapshot should copy connection genes");
+                AssertEqual(0.375, restored.ConnectionGenes[0].Weight, "Snapshot should preserve connection weight");
+                AssertTrue(!restored.ConnectionGenes[0].Enabled, "Snapshot should preserve enabled state");
+            });
+
+            RunTest("GenomeSnapshot_RejectsWrongNetworkShape", () =>
+            {
+                var genome = factory.CreateInitialGenome(1, config, random);
+                var snapshot = GenomeSnapshot.FromGenome(genome);
+                try
+                {
+                    snapshot.ValidateShape(5, 2);
+                    throw new AssertException("Snapshot should reject a mismatched network shape");
+                }
+                catch (InvalidOperationException)
+                {
+                    // Expected
+                }
+            });
+
+            RunTest("GenomeSnapshot_RejectsMalformedGeneReferences", () =>
+            {
+                var genome = factory.CreateInitialGenome(1, config, random);
+                var snapshot = GenomeSnapshot.FromGenome(genome);
+                snapshot.connectionGenes[0].outNodeId = int.MaxValue;
+                try
+                {
+                    snapshot.ToGenome();
+                    throw new AssertException("Snapshot should reject connections referencing missing nodes");
+                }
+                catch (InvalidOperationException)
+                {
+                    // Expected
+                }
+            });
+        }
+
+        #endregion
+
+        #region Best Genome Tests
+
+        private static void RunBestGenomeTests()
+        {
+            Console.WriteLine("\n--- Best Genome Tests ---");
+
+            RunTest("Evolution_CaptureBestGenomeDoesNotAdvance", () =>
+            {
+                var algorithm = new NeatAlgorithm(
+                    new NeatConfig { PopulationSize = 3, NumInputs = 2, NumOutputs = 1 },
+                    new Random(42));
+                algorithm.Initialize();
+                for (var i = 0; i < algorithm.Population.Count; i++)
+                {
+                    algorithm.Population[i].Fitness = i;
+                }
+
+                var expectedBest = algorithm.Population[2];
+                var capturedBest = algorithm.CaptureBestGenome();
+                AssertTrue(ReferenceEquals(expectedBest, capturedBest), "Should capture the current best genome");
+                AssertTrue(algorithm.CurrentGeneration == 0, "Capturing the best must not advance evolution");
+                AssertTrue(algorithm.Population.Count == 3, "Capturing the best must preserve the population");
+            });
+
+            RunTest("Evolution_CaptureBestGenomeUsesOnlyEvaluatedCandidates", () =>
+            {
+                var algorithm = new NeatAlgorithm(
+                    new NeatConfig { PopulationSize = 3, NumInputs = 2, NumOutputs = 1 },
+                    new Random(43));
+                algorithm.Initialize();
+                var evaluatedGenome = algorithm.Population[0];
+                var unevaluatedGenome = algorithm.Population[1];
+                evaluatedGenome.Fitness = 5;
+                unevaluatedGenome.Fitness = 100;
+
+                var capturedBest = algorithm.CaptureBestGenome(new[] { evaluatedGenome });
+                AssertTrue(ReferenceEquals(evaluatedGenome, capturedBest),
+                    "Capture should ignore genomes without valid evaluations");
+                AssertEqual(5, algorithm.BestFitness, "Unevaluated fitness must not affect best fitness");
+                AssertTrue(algorithm.CurrentGeneration == 0, "Partial capture must not advance evolution");
             });
         }
 

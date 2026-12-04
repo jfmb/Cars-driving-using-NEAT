@@ -26,6 +26,7 @@ The skill's reference files (`references/*.md`) are loaded on demand, not up fro
 
 - `Documentation/Architecture/ServiceLocator.md` — Service Locator API, registration, the mandatory install order, common mistakes.
 - `Documentation/Architecture/EventSystem.md` — EventQueue, EventSO/EventId, `EventsInstaller`, Scene00 wiring, publish/subscribe lifecycle, the event-creation workflow and approval gate.
+- `Documentation/Architecture/NeatGenomePersistence.md` — NEAT genome snapshots, structured permanent-data records and role keys, training-side terminal best-genome saving, test-scene validated loading, and the `DataLoaderCompleted` → Start gating flow.
 - `Documentation/ProjectStatus.md` — current scene flow, implemented features, verified status, and remaining setup (snapshot; refresh when project status changes).
 
 Read these before implementing anything that touches services or events. Do not re-derive this information from scratch or duplicate it elsewhere — update the source document if it's found to be wrong or stale.
