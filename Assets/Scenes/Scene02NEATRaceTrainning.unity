@@ -14232,7 +14232,7 @@ GameObject:
   - component: {fileID: 1159299442}
   - component: {fileID: 1159299441}
   m_Layer: 0
-  m_Name: AdaptativeSpeedSimulatorAdapter
+  m_Name: GreenSimulatorAdapter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14814,7 +14814,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea45b619db732fe4398497d20e06fcd8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeatSimulation.Vehicles.VehicleController
-  speed: 30
+  speed: 40
   steeringDegreesPerSecond: 180
 --- !u!114 &1178104366
 MonoBehaviour:
@@ -21129,7 +21129,7 @@ GameObject:
   - component: {fileID: 1658371266}
   - component: {fileID: 1658371265}
   m_Layer: 0
-  m_Name: AdaptativeSpeedNeatSimulationCoordinator
+  m_Name: NeatSimulationCoordinator (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -803,10 +803,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a1ce70e938949578ba7e44666890acf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  loadingDuration: 1
+  loadingDuration: 10
   progressBarImage: {fileID: 168472337}
   loadSceneEventId: {fileID: 11400000, guid: 569fdff4ddde6f74faf6daf48fb6a7d7, type: 2}
-  destinationSceneName: 3
+  destinationSceneName: 2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
